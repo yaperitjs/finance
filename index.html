@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kwitansi & Keuangan - STAI Yaperi</title>
+<title>Finance - STAI Yaperi</title>
 <!-- Favicon Browser -->
 <link rel="icon" type="image/png"
 href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh8NRCSshk6ch6rWy89qOvds1ufZa3cZ8-DVFZLLeDHHBNhM2VMGoY_nopNoemyp4d3r-0diy0bfsUrrxmEPhEmuffTw8TUVnEFUrM0JpzL_e4hU-KvPGz7eoudYHyiwCtEryb6KSEKMLCw8vBt9VJHJgeab9Ro3Xk0R144hiCZgeOTfcHSC17_VFXLgP4h/s519/logo1.png">
@@ -165,7 +165,7 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
     <section id="view-finances" class="view hidden">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
             <div><h1 class="text-3xl font-bold">Buku Keuangan</h1><p class="text-mute text-sm">Rekap tagihan dan status pembayaran mahasiswa.</p></div>
-            <button id="fin-print-btn" onclick="printFinance()" class="btn bo"><i class="ph ph-printer"></i> Cetak Dokumen</button>
+            <div class="flex gap-2 flex-wrap"><button id="fin-wa-btn" onclick="openWaMasal()" class="btn hidden bg-[#25D366] text-white hover:bg-[#1EBE5A]"><i class="ph ph-whatsapp-logo text-lg"></i> Kirim Masal WA</button><button id="fin-print-btn" onclick="printFinance()" class="btn bo"><i class="ph ph-printer"></i> Cetak Dokumen</button></div>
         </div>
         
         <div id="fin-search-container" class="card p-5 mb-5 hidden">
@@ -180,7 +180,7 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
         <div id="fin-content" class="hidden">
             <div class="flex flex-wrap justify-between items-center mb-4 gap-3">
                 <h2 id="fin-student-name" class="text-xl font-bold text-navy">Nama Mahasiswa</h2>
-                <button id="fin-save-btn" onclick="saveFinanceData()" class="btn bp hidden"><i class="ph ph-floppy-disk"></i> Simpan Perubahan</button>
+                <div class="flex gap-2 flex-wrap"><button id="fin-wa-one" onclick="waSendFinance()" class="btn hidden bg-[#25D366] text-white hover:bg-[#1EBE5A]"><i class="ph ph-whatsapp-logo text-lg"></i> Kirim Tagihan WA</button><button id="fin-save-btn" onclick="saveFinanceData()" class="btn bp hidden"><i class="ph ph-floppy-disk"></i> Simpan Perubahan</button></div>
             </div>
             <div id="fin-grid" class="grid lg:grid-cols-2 gap-x-8 gap-y-6">
                 <!-- Data tabel semester akan dimuat di sini -->
@@ -204,7 +204,7 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
     <!-- Mahasiswa -->
     <section id="view-students" class="view hidden">
      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <div><h1 class="text-3xl font-bold">Data Mahasiswa</h1><p class="text-mute text-sm">Kolom Excel wajib: NPM, NAMA, SEMESTER (PASSWORD opsional).</p></div>
+      <div><h1 class="text-3xl font-bold">Data Mahasiswa</h1><p class="text-mute text-sm">Kolom Excel wajib: NPM, NAMA, SEMESTER (PASSWORD dan HP/WA opsional).</p></div>
       <div class="flex gap-2 flex-wrap">
        <input type="file" id="file-mhs" accept=".xlsx,.xls" class="hidden">
        <button onclick="naikSemesterMassal()" class="btn bo text-green-600"><i class="ph ph-trend-up text-lg"></i>Naik Smt Massal</button>
@@ -213,7 +213,7 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
       </div>
      </div>
      <div class="card overflow-hidden"><div class="overflow-x-auto p-3">
-      <table class="w-full"><thead><tr><th class="th rounded-l-xl">NPM</th><th class="th">Nama</th><th class="th">Semester</th><th class="th">Password</th><th class="th text-center rounded-r-xl">Aksi</th></tr></thead>
+      <table class="w-full"><thead><tr><th class="th rounded-l-xl">NPM</th><th class="th">Nama</th><th class="th">Semester</th><th class="th">Password</th><th class="th">No. WhatsApp</th><th class="th text-center rounded-r-xl">Aksi</th></tr></thead>
       <tbody id="stu-body" class="divide-y divide-gray-50"></tbody></table>
      </div></div>
     </section>
@@ -307,8 +307,45 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
   </div></div>
   <div class="p-4 border-t border-gray-100 flex justify-end gap-2 flex-wrap">
    <button type="button" onclick="closeModal('m-print')" class="btn bo">Tutup</button>
+   <button type="button" id="b-share" onclick="waShareImg()" class="btn hidden bg-white border border-green-500 text-green-600 hover:bg-green-50" title="Kirim gambar kwitansi lewat WhatsApp (pilih kontak di WhatsApp)"><i class="ph ph-share-network text-lg"></i>Kirim Gambar</button>
+   <button type="button" id="b-wa" onclick="waSendTrx()" class="btn hidden bg-[#25D366] text-white hover:bg-[#1EBE5A]"><i class="ph ph-whatsapp-logo text-lg"></i>Kirim WhatsApp</button>
    <button type="button" id="b-jpg" onclick="dlImage('jpg')" class="btn bg-blue-500 text-white hover:bg-blue-600"><i class="ph ph-image text-lg"></i>Unduh JPG</button>
    <button type="button" id="b-print" onclick="doPrint()" class="btn bp"><i class="ph ph-printer text-lg"></i>Cetak</button>
+  </div>
+ </div>
+</div>
+<!-- Modal nomor WhatsApp -->
+<div id="m-hp" class="fixed inset-0 bg-navy/50 backdrop-blur-sm z-[56] hidden items-center justify-center p-4">
+ <div class="bg-white rounded-3xl w-full max-w-sm shadow-2xl p-6 scale-95 transition-transform">
+  <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-3"><i class="ph ph-whatsapp-logo text-3xl"></i></div>
+  <h3 class="font-bold text-lg text-center">Nomor WhatsApp</h3>
+  <p class="text-mute text-sm text-center mb-4">Nomor <b id="hp-name"></b> belum tersimpan. Masukkan nomornya untuk melanjutkan.</p>
+  <form id="hp-form" class="space-y-3">
+   <input id="hp-input" type="tel" inputmode="tel" class="inp" placeholder="08123456789" required>
+   <div class="flex gap-3"><button type="button" onclick="closeModal('m-hp')" class="btn bo flex-1 justify-center">Batal</button>
+    <button type="submit" class="btn flex-1 justify-center bg-[#25D366] text-white hover:bg-[#1EBE5A]">Simpan &amp; kirim</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- Modal kirim masal WhatsApp -->
+<div id="m-wa" class="fixed inset-0 bg-navy/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+ <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl flex flex-col max-h-full overflow-hidden scale-95 transition-transform">
+  <div class="p-4 border-b border-gray-100 flex justify-between items-center"><h3 class="font-bold"><i class="ph ph-whatsapp-logo mr-2 text-[#25D366]"></i>Kirim Masal Tagihan via WhatsApp</h3>
+   <button type="button" onclick="closeModal('m-wa')" class="ib hover:bg-gray-100"><i class="ph ph-x"></i></button></div>
+  <div class="p-4 overflow-y-auto flex-1 space-y-3">
+   <p class="text-xs text-navy/80 bg-mist/50 rounded-xl p-3 leading-relaxed">WhatsApp tidak mengizinkan pesan terkirim otomatis ke banyak nomor. Centang penerima, lalu klik <b>Kirim berikutnya</b>: WhatsApp terbuka dengan pesan tagihan yang sudah siap, Anda tinggal menekan <b>Kirim</b>, lalu kembali ke halaman ini dan ulangi untuk penerima berikutnya.</p>
+   <div><label class="text-xs text-mute">Catatan tambahan (opsional, ditambahkan ke setiap pesan)</label>
+    <textarea id="wa-note" rows="2" class="inp" placeholder="Contoh: Batas pembayaran sebelum UAS."></textarea></div>
+   <div class="flex items-center justify-between gap-3 flex-wrap">
+    <label class="flex items-center gap-2 text-sm font-medium cursor-pointer"><input type="checkbox" id="wa-all" class="w-4 h-4 accent-[#1FA39B]">Pilih semua yang bisa dikirim</label>
+    <span id="wa-sum" class="text-xs text-mute"></span>
+   </div>
+   <div id="wa-list" class="divide-y divide-gray-100 border border-gray-100 rounded-2xl px-3"></div>
+  </div>
+  <div class="p-4 border-t border-gray-100 flex justify-end gap-2 flex-wrap">
+   <button type="button" onclick="closeModal('m-wa')" class="btn bo">Tutup</button>
+   <button type="button" id="wa-next" onclick="waNext()" class="btn bg-[#25D366] text-white hover:bg-[#1EBE5A]"><i class="ph ph-paper-plane-tilt text-lg"></i><span id="wa-next-t">Kirim berikutnya</span></button>
   </div>
  </div>
 </div>
@@ -461,6 +498,8 @@ function setupUI() {
  $('promo-card').classList.toggle('hidden', !isAdmin()); $('recent-wrap').classList.toggle('lg:col-span-2', isAdmin());
  $('recent-wrap').classList.toggle('lg:col-span-3', !isAdmin()); $('logo-card').classList.toggle('hidden', !isAdmin());
  $('fin-search-container').classList.toggle('hidden', !isAdmin()); $('fin-save-btn').classList.toggle('hidden', !isAdmin());
+ $('fin-wa-btn').classList.toggle('hidden', !isAdmin()); $('fin-wa-one').classList.toggle('hidden', !isAdmin());
+ $('b-wa').classList.toggle('hidden', !isAdmin()); $('b-share').classList.toggle('hidden', !(isAdmin() && canShareFiles()));
  
  $('trx-title').textContent = isAdmin() ? 'Data Pembayaran' : 'Riwayat Kwitansiku';
  $('promo-t').textContent = isAdmin() ? 'Buat Kwitansi Baru' : 'Kwitansi Kamu';
@@ -731,11 +770,11 @@ function renderTrx() {
 function renderStu() {
  const l = users.filter(u => u.role === 'user');
  $('stu-body').innerHTML = l.length ? l.map(u=>`<tr class="hover:bg-gray-50/60"><td class="td font-semibold text-teal">${esc(u.npm)}</td><td class="td font-medium">${esc(u.nama)}</td><td class="td text-mute">${esc(u.semester||'-')}</td>
-  <td class="td text-xs"><code>${esc(u.password||'-')}</code></td><td class="td text-center">
+  <td class="td text-xs"><code>${esc(u.password||'-')}</code></td><td class="td"><input type="tel" inputmode="tel" class="inp !py-1.5 !text-xs !w-36 ${(!u.hp||waNum(u.hp))?'':'!border-red-300'}" placeholder="08xxxxxxxxxx" value="${esc(u.hp||'')}" onchange="setHp('${esc(u.id)}',this.value)"></td><td class="td text-center">
   <div class="flex justify-center gap-2">
    <button onclick="naikSemester('${u.id}')" class="ib bg-green-50 text-green-600 hover:bg-green-500 hover:text-white" title="Naik Semester"><i class="ph ph-trend-up"></i></button>
    <button onclick="delStu('${u.id}')" class="ib bg-red-50 text-red-500 hover:bg-red-500 hover:text-white" title="Hapus"><i class="ph ph-trash"></i></button>
-  </div></td></tr>`).join('') : '<tr><td colspan="5" class="text-center py-10 text-mute">Belum ada data mahasiswa. Import dari Excel untuk memulai.</td></tr>';
+  </div></td></tr>`).join('') : '<tr><td colspan="6" class="text-center py-10 text-mute">Belum ada data mahasiswa. Import dari Excel untuk memulai.</td></tr>';
 }
 
 $('login-form').addEventListener('submit', async e => {
@@ -980,7 +1019,7 @@ window.naikSemesterMassal = () => {
  });
 };
 
-window.dlTemplate = () => { const ws=XLSX.utils.aoa_to_sheet([['NPM','NAMA','SEMESTER','PASSWORD'],['2122.1.071','TITIN HANDAYANI P','VIII','123']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Mahasiswa'); XLSX.writeFile(wb, 'Template_Mahasiswa.xlsx'); };
+window.dlTemplate = () => { const ws=XLSX.utils.aoa_to_sheet([['NPM','NAMA','SEMESTER','PASSWORD','HP/WA'],['2122.1.071','TITIN HANDAYANI P','VIII','123','081234567890']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Mahasiswa'); XLSX.writeFile(wb, 'Template_Mahasiswa.xlsx'); };
 $('file-mhs').addEventListener('change', async e => {
  const f = e.target.files[0]; if(!f) return; toast('Membaca file Excel...');
  try {
@@ -989,10 +1028,11 @@ $('file-mhs').addEventListener('change', async e => {
   for(const row of rows) {
    const g = ks => { const k=Object.keys(row).find(x=>ks.includes(x.trim().toUpperCase())); return k?String(row[k]).trim():''; };
    const npm = g(['NPM','NIM','ID']), nama = g(['NAMA','NAME']); if(!npm || !nama) continue;
-   list.push({id: 'mhs_'+npm.replace(/[^\w-]/g,''), d: {username: npm, password: g(['PASSWORD','PASS','PIN'])||npm, role: 'user', npm, nama, semester: g(['SEMESTER','SMT'])||'-'}});
+   const hpKey = Object.keys(row).find(x => ['HP','NOHP','NOMORHP','HPWA','WA','NOWA','NOMORWA','WHATSAPP','NOWHATSAPP','TELEPON','TELP','NOTELP','PHONE'].includes(x.replace(/[\s._\/-]/g,'').toUpperCase())); const hp = hpKey ? String(row[hpKey]).trim() : '';
+   list.push({id: 'mhs_'+npm.replace(/[^\w-]/g,''), d: {username: npm, password: g(['PASSWORD','PASS','PIN'])||npm, role: 'user', npm, nama, semester: g(['SEMESTER','SMT'])||'-', ...(hp ? {hp} : {})}});
   }
   if(!list.length) return toast('Tidak ada data valid.','err');
-  for(let i=0; i<list.length; i+=400) { const b=writeBatch(db); list.slice(i, i+400).forEach(x=>b.set(doc(uRef(), x.id), x.d)); await b.commit(); }
+  for(let i=0; i<list.length; i+=400) { const b=writeBatch(db); list.slice(i, i+400).forEach(x=>b.set(doc(uRef(), x.id), x.d, {merge:true})); await b.commit(); }
   toast(list.length + ' mahasiswa berhasil diimport'); await loadData();
  } catch(err) { console.error(err); toast('Gagal memproses file Excel','err'); } finally { e.target.value = ''; }
 });
@@ -1005,9 +1045,9 @@ window.exportCSV = () => {
  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Laporan_Kwitansi_'+todayStr()+'.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); toast('Laporan diunduh');
 };
 
-let curNo = '';
+let curNo = '', curTrx = null;
 window.printKwitansi = id => {
- const t = trx.find(x=>x.id===id); if(!t) return; curNo = String(t.noKwitansi||'kwitansi');
+ const t = trx.find(x=>x.id===id); if(!t) return; curTrx = t; curNo = String(t.noKwitansi||'kwitansi');
  $('p-no').textContent = 'NO: '+curNo; $('p-nama').textContent = `${t.nama} (${t.npm})`; $('p-terbilang').textContent = tb(t.nominal)+' Rupiah';
  { const its = (Array.isArray(t.items) && t.items.length) ? t.items : [{ jenis: t.jenis, nominal: t.nominal }]; $('p-jenis').innerHTML = its.length > 1 ? its.map((x,i) => `${i+1}. ${esc(x.jenis)} (${rp(x.nominal)})`).join('; ') : esc(its[0].jenis); } $('p-ket').textContent = t.keterangan||'-'; $('p-nominal').textContent = rp(t.nominal);
  const ttd = t.penandatangan||'Muhamad Faijul Zaman, M.Pd.';
@@ -1083,6 +1123,172 @@ window.dlImage = async type => {
   toast('Kwitansi diunduh sebagai '+type.toUpperCase());
  } catch(e) { console.error(e); toast('Gagal mengunduh','err'); } finally { btn.disabled=false; btn.innerHTML=old; }
 };
+
+/* ===== WhatsApp ===== */
+const waNum = v => {
+ let n = String(v||'').replace(/\D/g,''); if(!n) return '';
+ if(n.startsWith('00')) n = n.slice(2);
+ if(n.startsWith('0')) n = '62' + n.slice(1); else if(n.startsWith('8')) n = '62' + n;
+ return (n.length >= 10 && n.length <= 15) ? n : '';
+};
+const openWA = (num, text) => {
+ const w = window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(text), '_blank');
+ if(!w){ toast('Pop-up diblokir browser. Izinkan pop-up lalu coba lagi','err'); return false; }
+ return true;
+};
+const canShareFiles = () => { try { return !!(navigator.canShare && navigator.canShare({files:[new File([''],'a.jpg',{type:'image/jpeg'})]})); } catch(e){ return false; } };
+
+async function saveHp(id, val){
+ const u = users.find(x => x.id === id); if(!u) return false;
+ const raw = String(val||'').trim();
+ if(raw && !waNum(raw)){ toast('Nomor WhatsApp tidak valid','err'); return false; }
+ try { await updateDoc(doc(uRef(), id), {hp: raw}); u.hp = raw; return true; }
+ catch(e){ console.error(e); toast('Gagal menyimpan nomor','err'); return false; }
+}
+window.setHp = async (id, val) => { const ok = await saveHp(id, val); if(ok) toast('Nomor WhatsApp disimpan'); renderStu(); };
+
+/* Kirim ke satu mahasiswa; jika nomor belum ada, minta dulu */
+let hpPending = null;
+function sendWA(u, text){
+ const num = waNum(u.hp);
+ if(num) return openWA(num, text);
+ $('hp-name').textContent = u.nama + ' (' + u.npm + ')'; $('hp-input').value = '';
+ hpPending = {u, text}; openModal('m-hp'); setTimeout(() => $('hp-input').focus(), 200);
+}
+$('hp-form').addEventListener('submit', e => {
+ e.preventDefault(); const raw = $('hp-input').value.trim(), num = waNum(raw);
+ if(!num) return toast('Nomor WhatsApp tidak valid','err');
+ const {u, text} = hpPending;
+ openWA(num, text); closeModal('m-hp');
+ saveHp(u.id, raw).then(ok => { if(ok){ toast('Nomor WhatsApp disimpan'); renderStu(); } });
+});
+
+/* --- Kwitansi --- */
+function waKwText(t){
+ const its = (Array.isArray(t.items) && t.items.length) ? t.items : [{jenis:t.jenis, nominal:t.nominal}];
+ const rinci = its.length > 1 ? its.map((x,i) => `${i+1}. ${x.jenis} - ${rp(x.nominal)}`).join('\n') : its[0].jenis;
+ return [
+  '*KWITANSI PEMBAYARAN*', 'STAI Yaperi', '',
+  `No. Kwitansi : ${t.noKwitansi}`,
+  `Tanggal : ${fdate(t.tanggal,'long')}`,
+  `Diterima dari : ${t.nama} (${t.npm})`, '',
+  'Untuk pembayaran:', rinci, '',
+  `*Total : ${rp(t.nominal)}*`,
+  `_Terbilang: ${tb(t.nominal)} Rupiah_`,
+  (t.keterangan && t.keterangan !== '-') ? `Keterangan: ${t.keterangan}` : null,
+  `Penerima : ${t.penandatangan || '-'}`, '',
+  'Terima kasih. Simpan pesan ini sebagai bukti pembayaran.'
+ ].filter(x => x !== null).join('\n');
+}
+window.waSendTrx = () => {
+ if(!curTrx) return;
+ const u = users.find(x => x.id === curTrx.idUser);
+ if(!u) return toast('Data mahasiswa tidak ditemukan','err');
+ sendWA(u, waKwText(curTrx));
+};
+window.waShareImg = async () => {
+ if(!curTrx) return;
+ const btn = $('b-share'), old = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<i class="ph ph-spinner spin"></i>Proses...';
+ try {
+  const cv = await snap();
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .95));
+  const file = new File([blob], 'Kwitansi_' + curNo.replace(/\//g,'-') + '.jpg', {type:'image/jpeg'});
+  await navigator.share({files:[file], text:'Kwitansi ' + curNo + ' - ' + curTrx.nama});
+ } catch(e){
+  if(e && e.name !== 'AbortError'){ console.error(e); toast('Gagal membagikan gambar. Coba unduh JPG lalu kirim manual.','err'); }
+ } finally { btn.disabled = false; btn.innerHTML = old; }
+};
+
+/* --- Tagihan Keuangan --- */
+function tagihanRow(u, fd){
+ const sems = (fd && fd.semesters) ? fd.semesters : FINANCE_TEMPLATE;
+ const max = (u.semester && u.semester !== '-') ? romanToInt(u.semester) : 1;
+ const lines = []; let total = 0;
+ sems.forEach(s => {
+  if(romanToInt(s.smt) > max) return;
+  const items = s.items.map(i => ({name:i.name, sisa:Number(i.target||0) - Number(i.paid||0)})).filter(i => i.sisa > 0);
+  if(items.length){ const sisa = items.reduce((a,i) => a + i.sisa, 0); lines.push({smt:s.smt, items, sisa}); total += sisa; }
+ });
+ return {u, lines, total, sent:false, sel:true};
+}
+function waTagihanText(r, note){
+ const mk = detail => {
+  const L = ["Assalamu'alaikum Wr. Wb.", `Yth. ${r.u.nama} (${r.u.npm}),`, '', 'Berikut rekap tunggakan pembayaran Anda di STAI Yaperi:', ''];
+  r.lines.forEach(s => {
+   if(detail){ L.push(`*Semester ${s.smt}* (sisa ${rp(s.sisa)})`); s.items.forEach(i => L.push(`- ${i.name}: ${rp(i.sisa)}`)); L.push(''); }
+   else L.push(`- Semester ${s.smt}: ${rp(s.sisa)}`);
+  });
+  if(!detail) L.push('');
+  L.push(`*Total tunggakan: ${rp(r.total)}*`, '');
+  if(note) L.push(note, '');
+  L.push('Mohon segera melakukan pembayaran. Abaikan pesan ini jika sudah membayar.', 'Terima kasih.', '_Bagian Keuangan STAI Yaperi_');
+  return L.join('\n');
+ };
+ let t = mk(true);
+ if(encodeURIComponent(t).length > 1800) t = mk(false); /* batas aman panjang link wa.me */
+ return t;
+}
+window.waSendFinance = () => {
+ if(!currentFinanceData) return toast('Pilih mahasiswa terlebih dahulu','err');
+ const u = users.find(x => x.id === currentFinanceData.uid);
+ if(!u) return toast('Data mahasiswa tidak ditemukan','err');
+ const r = tagihanRow(u, currentFinanceData);
+ if(!r.total) return toast('Mahasiswa ini tidak memiliki tunggakan');
+ sendWA(u, waTagihanText(r, ''));
+};
+
+/* --- Kirim masal --- */
+let waRows = [];
+const waCan = r => r.total > 0 && !!waNum(r.u.hp);
+function renderWa(){
+ const can = waRows.filter(waCan), left = can.filter(r => r.sel && !r.sent).length;
+ const noNum = waRows.filter(r => r.total > 0 && !waNum(r.u.hp)).length, lunas = waRows.filter(r => r.total === 0).length;
+ $('wa-sum').textContent = `${waRows.length} mahasiswa · ${noNum} tanpa nomor · ${lunas} lunas`;
+ $('wa-all').checked = can.length > 0 && can.every(r => r.sel);
+ $('wa-next-t').textContent = `Kirim berikutnya (${left})`; $('wa-next').disabled = left === 0;
+ $('wa-list').innerHTML = waRows.length ? waRows.map((r,i) => {
+  const ok = !!waNum(r.u.hp), c = waCan(r);
+  return `<div class="flex items-center gap-3 py-2.5" data-i="${i}">
+   <input type="checkbox" class="wa-chk w-4 h-4 accent-[#1FA39B] shrink-0" ${r.sel && c ? 'checked' : ''} ${c ? '' : 'disabled'}>
+   <div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${esc(r.u.nama)}</p>
+    <p class="text-xs text-mute">${esc(r.u.npm)} · Smt ${esc(r.u.semester||'-')} · ${r.total > 0 ? `<span class="text-red-500 font-semibold">${rp(r.total)}</span>` : '<span class="text-teal font-semibold">Lunas</span>'}</p></div>
+   ${r.sent ? '<span class="badge shrink-0">Terkirim</span>' : ''}
+   <input type="tel" inputmode="tel" class="inp wa-hp !py-1.5 !text-xs !w-32 sm:!w-36 shrink-0 ${(!r.u.hp || ok) ? '' : '!border-red-300'}" placeholder="No. WhatsApp" value="${esc(r.u.hp||'')}">
+   <button type="button" class="wa-one ib shrink-0 bg-green-50 text-green-600 hover:bg-green-500 hover:text-white" title="Kirim ke mahasiswa ini" ${c ? '' : 'disabled style="opacity:.4;cursor:not-allowed"'}><i class="ph ph-whatsapp-logo"></i></button>
+  </div>`;
+ }).join('') : '<p class="py-8 text-center text-mute text-sm">Belum ada data mahasiswa.</p>';
+}
+window.openWaMasal = async () => {
+ if(!isAdmin()) return;
+ $('wa-list').innerHTML = '<div class="py-10 text-center"><i class="ph ph-spinner spin text-4xl text-teal"></i><p class="text-mute text-sm mt-2">Menghitung tunggakan...</p></div>';
+ $('wa-sum').textContent = ''; $('wa-next').disabled = true; openModal('m-wa');
+ try {
+  const snap = await getDocs(fRef()), fm = {}; snap.forEach(d => { fm[d.id] = d.data(); });
+  waRows = users.filter(u => u.role === 'user').sort((a,b) => String(a.nama).localeCompare(String(b.nama))).map(u => tagihanRow(u, fm[u.id]));
+  renderWa();
+ } catch(e){ console.error(e); toast('Gagal memuat data keuangan','err'); closeModal('m-wa'); }
+};
+function waSendRow(r){
+ const num = waNum(r.u.hp); if(!num) return false;
+ if(!openWA(num, waTagihanText(r, $('wa-note').value.trim()))) return false;
+ r.sent = true; renderWa(); return true;
+}
+window.waNext = () => {
+ const r = waRows.find(x => x.sel && !x.sent && waCan(x));
+ if(!r) return toast('Tidak ada penerima yang tersisa');
+ waSendRow(r);
+ if(!waRows.some(x => x.sel && !x.sent && waCan(x))) toast('Semua penerima terpilih sudah dibuka di WhatsApp');
+};
+$('wa-all').addEventListener('change', e => { waRows.forEach(r => { if(waCan(r)) r.sel = e.target.checked; }); renderWa(); });
+$('wa-list').addEventListener('change', async e => {
+ const row = e.target.closest('[data-i]'); if(!row) return; const r = waRows[+row.dataset.i];
+ if(e.target.classList.contains('wa-chk')){ r.sel = e.target.checked; renderWa(); }
+ else if(e.target.classList.contains('wa-hp')){ await saveHp(r.u.id, e.target.value); renderWa(); }
+});
+$('wa-list').addEventListener('click', e => {
+ const b = e.target.closest('.wa-one'); if(!b || b.disabled) return;
+ waSendRow(waRows[+b.closest('[data-i]').dataset.i]);
+});
 
 // Cek Local Storage untuk Session Login
 (async () => {
