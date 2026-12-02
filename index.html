@@ -33,8 +33,12 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
 .nav{display:flex;align-items:center;gap:.75rem;width:100%;padding:.75rem 1.1rem;color:#fff;font-size:.85rem;font-weight:500;border-radius:999px 0 0 999px;transition:.15s}
 .nav i{font-size:1.2rem;color:#FFD966}.nav:hover{background:#ffffff22}
 .nav.on{background:#fff;color:var(--n)}.nav.on i{color:var(--t)}
-.mnav{display:flex;flex-direction:column;align-items:center;padding:.4rem .9rem;color:#8A93A6;font-size:.65rem}
-.mnav.on{color:var(--t)}
+/* Bottom navigation mobile (tombol aktif menonjol dalam lingkaran) */
+.mnav{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;position:relative;height:3.6rem;padding:.35rem .2rem;color:#8A93A6;font-size:.65rem;transition:.2s}
+.mnav i{font-size:1.5rem;transition:.25s}
+.mnav.on{color:var(--n);font-weight:700}
+.mnav.on i{position:absolute;top:-1.7rem;left:50%;margin-left:-1.65rem;width:3.3rem;height:3.3rem;border-radius:50%;background:#fff;color:var(--t);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 0 0 6px var(--t);animation:navpop .25s}
+@keyframes navpop{from{transform:translateY(14px) scale(.7);opacity:.4}to{transform:none;opacity:1}}
 .chart{height:200px;display:flex;align-items:flex-end;gap:8px;background:linear-gradient(#EDF1F4 1px,transparent 1px) 0 0/100% 50px;border-bottom:1px solid #EDF1F4}
 .bar{flex:1;min-height:4px;background:#D6F0F7;border-radius:8px 8px 0 0;position:relative;transition:.15s}
 .bar:hover{background:#9ED9E8}.bar.today{background:#FFD966}
@@ -67,7 +71,9 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
 @media(max-width:767px){
  html body.h-screen,html #app{height:100vh!important;height:100dvh!important}
  main>header{padding-top:.6rem;padding-bottom:.6rem}
- body.on-dash #main-scroll{overflow:hidden;padding-top:.75rem;padding-bottom:5.5rem}
+ .view h1{font-size:1.4rem;line-height:1.2}
+ .view>div:first-child p{font-size:.72rem}
+ body.on-dash #main-scroll{overflow:hidden;padding-top:.75rem;padding-bottom:6.5rem}
  #view-dashboard{--ch:clamp(80px,26vh,260px)}
  @supports (height:100dvh){#view-dashboard{--ch:clamp(80px,26dvh,260px)}}
  #view-dashboard>div:first-child{margin-bottom:.6rem;flex-wrap:nowrap;gap:.5rem}
@@ -238,11 +244,14 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
       <div><h1 class="text-3xl font-bold">Data Mahasiswa</h1><p class="text-mute text-sm">Kolom Excel wajib: NPM, NAMA, SEMESTER (PASSWORD dan HP/WA opsional).</p></div>
       <div class="flex gap-2 flex-wrap">
        <input type="file" id="file-mhs" accept=".xlsx,.xls" class="hidden">
+       <button onclick="openAddStu()" class="btn by"><i class="ph ph-user-plus text-lg"></i>Tambah Manual</button>
        <button onclick="naikSemesterMassal()" class="btn bo text-green-600"><i class="ph ph-trend-up text-lg"></i>Naik Smt Massal</button>
        <button onclick="dlTemplate()" class="btn bo"><i class="ph ph-file-arrow-down text-lg"></i>Template</button>
        <button onclick="$('file-mhs').click()" class="btn bp"><i class="ph ph-file-xls text-lg"></i>Import Excel</button>
       </div>
      </div>
+     <div class="relative max-w-sm mb-4"><i class="ph ph-magnifying-glass absolute left-3 top-3 text-mute"></i>
+      <input id="stu-search" autocomplete="off" class="inp !pl-9" placeholder="Cari NPM atau nama mahasiswa..."></div>
      <div class="card overflow-hidden"><div class="overflow-x-auto p-3">
       <table class="w-full"><thead><tr><th class="th rounded-l-xl">NPM</th><th class="th">Nama</th><th class="th">Semester</th><th class="th">Password</th><th class="th">No. WhatsApp</th><th class="th text-center rounded-r-xl">Aksi</th></tr></thead>
       <tbody id="stu-body" class="divide-y divide-gray-50"></tbody></table>
@@ -251,8 +260,9 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
    </div>
   </main>
  </div>
- <nav id="mnav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-100 flex justify-around py-2 z-30"></nav>
+ <nav id="mnav" class="md:hidden fixed bottom-2 inset-x-2 bg-white rounded-3xl shadow-[0_8px_30px_rgba(30,42,90,.2)] flex items-end px-1 pt-2 pb-1 z-30"></nav>
 </div>
+
 
 <!-- Modal tambah/edit Kwitansi -->
 <div id="m-add" class="fixed inset-0 bg-navy/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -284,6 +294,26 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
    <input type="hidden" id="f-id">
    <div class="flex gap-3 pt-2"><button type="button" onclick="closeModal('m-add')" class="btn bo flex-1 justify-center">Batal</button>
     <button type="submit" id="f-save" class="btn bp flex-1 justify-center">Simpan &amp; terbitkan</button></div>
+  </form>
+ </div>
+</div>
+
+<!-- Modal tambah mahasiswa manual (BARU) -->
+<div id="m-stu" class="fixed inset-0 bg-navy/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+ <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl scale-95 transition-transform max-h-full overflow-y-auto">
+  <div class="p-5 border-b border-gray-100 flex justify-between items-center"><h3 class="font-bold text-lg">Tambah mahasiswa</h3>
+   <button type="button" onclick="closeModal('m-stu')" class="ib hover:bg-gray-100"><i class="ph ph-x"></i></button></div>
+  <form id="stu-form" class="p-5 space-y-4">
+   <div><label class="text-xs text-mute">NPM</label><input id="st-npm" required class="inp" placeholder="2122.1.071"></div>
+   <div><label class="text-xs text-mute">Nama lengkap</label><input id="st-nama" required class="inp" placeholder="Nama mahasiswa"></div>
+   <div class="grid grid-cols-2 gap-3">
+    <div><label class="text-xs text-mute">Semester</label>
+     <select id="st-smt" class="inp"><option>I</option><option>II</option><option>III</option><option>IV</option><option>V</option><option>VI</option><option>VII</option><option>VIII</option></select></div>
+    <div><label class="text-xs text-mute">Password (opsional)</label><input id="st-pw" class="inp" placeholder="Default = NPM"></div>
+   </div>
+   <div><label class="text-xs text-mute">No. WhatsApp (opsional)</label><input id="st-hp" type="tel" inputmode="tel" class="inp" placeholder="08123456789"></div>
+   <div class="flex gap-3 pt-2"><button type="button" onclick="closeModal('m-stu')" class="btn bo flex-1 justify-center">Batal</button>
+    <button type="submit" id="st-save" class="btn bp flex-1 justify-center">Simpan</button></div>
   </form>
  </div>
 </div>
@@ -399,6 +429,7 @@ body{background:#DFF4FB;color:var(--n);font-family:Poppins,sans-serif}
   </div>
  </div>
 </div>
+
 
 <script>
 const $=id=>document.getElementById(id);
@@ -799,15 +830,19 @@ function renderTrx() {
   <button onclick="delTrx('${t.id}')" class="ib bg-red-50 text-red-500 hover:bg-red-500 hover:text-white" title="Hapus"><i class="ph ph-trash"></i></button>`:''}</div></td></tr>`).join('');
 }
 
+/* Data Mahasiswa + pencarian (BARU) */
 function renderStu() {
- const l = users.filter(u => u.role === 'user');
+ const q = ($('stu-search')?.value || '').trim().toLowerCase();
+ const l = users.filter(u => u.role === 'user' && (!q || String(u.nama).toLowerCase().includes(q) || String(u.npm).toLowerCase().includes(q)));
+ const kosong = q ? 'Mahasiswa tidak ditemukan.' : 'Belum ada data mahasiswa. Tambah manual atau import dari Excel untuk memulai.';
  $('stu-body').innerHTML = l.length ? l.map(u=>`<tr class="hover:bg-gray-50/60"><td class="td font-semibold text-teal">${esc(u.npm)}</td><td class="td font-medium">${esc(u.nama)}</td><td class="td text-mute">${esc(u.semester||'-')}</td>
   <td class="td text-xs"><code>${esc(u.password||'-')}</code></td><td class="td"><input type="tel" inputmode="tel" class="inp !py-1.5 !text-xs !w-36 ${(!u.hp||waNum(u.hp))?'':'!border-red-300'}" placeholder="08xxxxxxxxxx" value="${esc(u.hp||'')}" onchange="setHp('${esc(u.id)}',this.value)"></td><td class="td text-center">
   <div class="flex justify-center gap-2">
    <button onclick="naikSemester('${u.id}')" class="ib bg-green-50 text-green-600 hover:bg-green-500 hover:text-white" title="Naik Semester"><i class="ph ph-trend-up"></i></button>
    <button onclick="delStu('${u.id}')" class="ib bg-red-50 text-red-500 hover:bg-red-500 hover:text-white" title="Hapus"><i class="ph ph-trash"></i></button>
-  </div></td></tr>`).join('') : '<tr><td colspan="6" class="text-center py-10 text-mute">Belum ada data mahasiswa. Import dari Excel untuk memulai.</td></tr>';
+  </div></td></tr>`).join('') : `<tr><td colspan="6" class="text-center py-10 text-mute">${kosong}</td></tr>`;
 }
+$('stu-search').addEventListener('input', renderStu);
 
 $('login-form').addEventListener('submit', async e => {
  e.preventDefault(); const un=$('login-username').value.trim(), pw=$('login-password').value, ov=$('login-overlay');
@@ -830,6 +865,7 @@ $('login-form').addEventListener('submit', async e => {
  } catch(err) { console.error(err); me = null; toast('Gagal masuk. Periksa kembali detail login.','err') }
  finally { ov.classList.add('hidden'); ov.classList.remove('flex'); }
 });
+
 
 const drop = $('f-drop'), fs = $('f-search');
 function fillDrop(q='') {
@@ -1050,6 +1086,23 @@ window.naikSemesterMassal = () => {
   } catch(e) { toast('Gagal memproses', 'err'); }
  });
 };
+
+/* ===== Tambah mahasiswa manual (BARU) ===== */
+window.openAddStu = () => { if(!isAdmin()) return; $('stu-form').reset(); openModal('m-stu'); setTimeout(() => $('st-npm').focus(), 200); };
+$('stu-form').addEventListener('submit', async e => {
+ e.preventDefault();
+ const npm = $('st-npm').value.trim(), nama = $('st-nama').value.trim().toUpperCase();
+ const pw = $('st-pw').value.trim() || npm, hp = $('st-hp').value.trim();
+ if(!npm || !nama) return toast('NPM dan nama wajib diisi','err');
+ if(hp && !waNum(hp)) return toast('Nomor WhatsApp tidak valid','err');
+ if(users.some(u => u.role === 'user' && String(u.npm) === npm)) return toast('NPM sudah terdaftar','err');
+ const b = $('st-save'); b.disabled = true; b.textContent = 'Menyimpan...';
+ try {
+  await setDoc(doc(uRef(), 'mhs_' + npm.replace(/[^\w-]/g,'')), { username: npm, password: pw, role: 'user', npm, nama, semester: $('st-smt').value, ...(hp ? {hp} : {}) });
+  toast('Mahasiswa ditambahkan'); closeModal('m-stu'); await loadData();
+ } catch(err) { console.error(err); toast('Gagal menyimpan mahasiswa','err'); }
+ finally { b.disabled = false; b.textContent = 'Simpan'; }
+});
 
 window.dlTemplate = () => { const ws=XLSX.utils.aoa_to_sheet([['NPM','NAMA','SEMESTER','PASSWORD','HP/WA'],['2122.1.071','TITIN HANDAYANI P','VIII','123','081234567890']]); const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Mahasiswa'); XLSX.writeFile(wb, 'Template_Mahasiswa.xlsx'); };
 $('file-mhs').addEventListener('change', async e => {
