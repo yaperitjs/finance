@@ -519,7 +519,15 @@ async function initSystem() {
 async function loadData() {
  const [u, t] = await Promise.all([getDocs(uRef()), getDocs(tRef())]);
  users = u.docs.map(d => ({id: d.id, ...d.data()}));
- trx = t.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+ /* Urutan: transaksi terbaru di paling atas.
+    1) tanggal kwitansi terbaru, 2) waktu dibuat (createdAt) terbaru, 3) nomor kwitansi terbesar */
+ const noSeq = x => { const m = String(x.noKwitansi || '').match(/^KW\/(\d+)\/(\d+)$/); return m ? (+m[2]) * 1e6 + (+m[1]) : 0; };
+ const created = x => (x.createdAt && typeof x.createdAt.toMillis === 'function') ? x.createdAt.toMillis() : 0;
+ trx = t.docs.map(d => ({id: d.id, ...d.data()})).sort((a, b) =>
+  (new Date(b.tanggal) - new Date(a.tanggal)) ||
+  (created(b) - created(a)) ||
+  (noSeq(b) - noSeq(a))
+ );
  renderAll();
 }
 const myTrx = () => isAdmin() ? trx : trx.filter(t => t.idUser === me.id);
@@ -1136,7 +1144,7 @@ window.printKwitansi = id => {
  $('p-no').textContent = 'NO: '+curNo; $('p-nama').textContent = `${t.nama} (${t.npm})`; $('p-terbilang').textContent = tb(t.nominal)+' Rupiah';
  { const its = (Array.isArray(t.items) && t.items.length) ? t.items : [{ jenis: t.jenis, nominal: t.nominal }]; $('p-jenis').innerHTML = its.length > 1 ? its.map((x,i) => `${i+1}. ${esc(x.jenis)} (${rp(x.nominal)})`).join('; ') : esc(its[0].jenis); } $('p-ket').textContent = t.keterangan||'-'; $('p-nominal').textContent = rp(t.nominal);
  const ttd = t.penandatangan||'Muhamad Faijul Zaman, M.Pd.';
- $('p-ttd').textContent = ttd; $('p-tgl').textContent = 'Cibinong, '+fdate(t.tanggal,'long');
+ $('p-ttd').textContent = ttd; $('p-tgl').textContent = 'Tanjungsari, '+fdate(t.tanggal,'long');
  
  if(ttd.includes('Faijul')) { $('p-sig').classList.remove('hidden'); $('p-sig-space').classList.add('hidden'); }
  else { $('p-sig').classList.add('hidden'); $('p-sig-space').classList.remove('hidden'); }
